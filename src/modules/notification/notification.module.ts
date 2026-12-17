@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MetricsService } from '../../shared/infrastructure/monitoring/metrics.service';
 import { LoggerPort } from '../../shared/application/logger.port';
 import { NestLoggerAdapter } from '../../shared/infrastructure/logging/nest-logger.adapter';
 import { NotificationController } from './presentation/http/notification.controller';
@@ -19,10 +20,17 @@ import { PrismaNotificationRepository } from './infrastructure/persistence/prism
       provide: NotificationRepositoryPort,
       useClass: PrismaNotificationRepository,
     },
-    { provide: EmailSenderPort, useClass: NodemailerEmailSender },
+    {
+      provide: EmailSenderPort,
+      useFactory: (config: ConfigService, metrics: MetricsService) =>
+        metrics.instrument(new NodemailerEmailSender(config), 'smtp', ['send']),
+      inject: [ConfigService, MetricsService],
+    },
     {
       provide: LoggerPort,
-      useValue: new NestLoggerAdapter('NotificationService'),
+      useFactory: (metrics: MetricsService) =>
+        new NestLoggerAdapter('NotificationService', metrics),
+      inject: [MetricsService],
     },
     ...[EnqueueNotificationUseCase, RetryNotificationUseCase].map(
       (useCase) => ({

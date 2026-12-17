@@ -44,6 +44,18 @@ describe('Swagger', () => {
     await app.close();
   });
 
+  it('documents a separate scraping credential for metrics', () => {
+    expect(document.paths['/metrics'].get?.security).toEqual([
+      { 'metrics-token': [] },
+    ]);
+    expect(document.components?.securitySchemes?.['metrics-token']).toEqual(
+      expect.objectContaining({ type: 'http', scheme: 'bearer' }),
+    );
+    expect(document.paths['/api/v1/clients'].get?.security).toEqual([
+      { bearer: [] },
+    ]);
+  });
+
   it('documenta as rotas de cliente e veículo sob o prefixo da API', () => {
     expect(Object.keys(document.paths)).toEqual(
       expect.arrayContaining([

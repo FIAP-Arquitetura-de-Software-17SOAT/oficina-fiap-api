@@ -22,13 +22,15 @@ describe('main bootstrap', () => {
     (NestFactory.create as jest.Mock).mockResolvedValue({
       listen,
       enableShutdownHooks,
+      get: jest.fn(),
+      useLogger: jest.fn(),
     });
 
     await bootstrap();
 
     expect(mockedNestFactory.create.mock.calls).toContainEqual([
       AppModule,
-      { rawBody: true },
+      { rawBody: true, bufferLogs: true },
     ]);
     expect(listen).toHaveBeenCalled();
     expect(enableShutdownHooks).toHaveBeenCalledWith(['SIGTERM', 'SIGINT']);

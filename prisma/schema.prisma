@@ -341,6 +341,7 @@ model ServiceOrder {
   vehicle        Vehicle                     @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
   billing        Billing?
   requestedItems ServiceOrderRequestedItem[]
+  statusHistory  ServiceOrderStatusHistory[]
 
   @@index([clientId])
   @@index([vehicleId])
@@ -351,6 +352,18 @@ model ServiceOrder {
 enum ServiceOrderRequestedItemType {
   SERVICE
   PART
+}
+
+model ServiceOrderStatusHistory {
+  id             BigInt             @id @default(autoincrement())
+  serviceOrderId String             @db.Uuid
+  status         ServiceOrderStatus
+  enteredAt      DateTime           @default(now()) @db.Timestamptz
+  exitedAt       DateTime?          @db.Timestamptz
+  serviceOrder   ServiceOrder       @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+
+  @@index([status, enteredAt], map: "service_order_status_history_status_idx")
+  @@map("service_order_status_history")
 }
 
 /// O que o cliente pediu ao abrir a OS: serviço do catálogo ou peça do estoque,
