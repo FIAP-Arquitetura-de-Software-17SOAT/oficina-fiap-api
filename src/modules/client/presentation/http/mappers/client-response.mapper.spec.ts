@@ -19,6 +19,7 @@ describe('ClientResponseMapper', () => {
       document: '52998224725',
       email: 'maria@example.com',
       phone: '11999998888',
+      status: 'ACTIVE',
       createdAt: expect.any(Date) as Date,
       updatedAt: expect.any(Date) as Date,
     });

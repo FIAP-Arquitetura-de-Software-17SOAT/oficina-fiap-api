@@ -8,6 +8,7 @@ import { FindClientUseCase } from './application/use-cases/find-client.use-case'
 import { ListClientsUseCase } from './application/use-cases/list-clients.use-case';
 import { UpdateClientUseCase } from './application/use-cases/update-client.use-case';
 import { DeleteClientUseCase } from './application/use-cases/delete-client.use-case';
+import { ChangeClientStatusUseCase } from './application/use-cases/change-client-status.use-case';
 import { CreateClientAccountUseCase } from './application/use-cases/create-client-account.use-case';
 import { PrismaClientRepository } from './infrastructure/persistence/prisma-client.repository';
 import { ClientIdentityAdapter } from './infrastructure/identity/client-identity.adapter';
@@ -24,6 +25,7 @@ import { ClientIdentityAdapter } from './infrastructure/identity/client-identity
       ListClientsUseCase,
       UpdateClientUseCase,
       DeleteClientUseCase,
+      ChangeClientStatusUseCase,
     ].map((useCase) => ({
       provide: useCase,
       useFactory: (clients: ClientRepositoryPort) => new useCase(clients),

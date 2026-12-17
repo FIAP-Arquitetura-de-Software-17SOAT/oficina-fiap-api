@@ -14,6 +14,7 @@ export class ClientResponseMapper {
       document: client.getDocument().getValue(),
       email: client.getEmail().getValue(),
       phone: client.getPhone(),
+      status: client.getStatus(),
       createdAt: client.getCreatedAt(),
       updatedAt: client.getUpdatedAt(),
     };

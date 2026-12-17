@@ -21,4 +21,9 @@ export class ClientLookupAdapter implements ClientLookupPort {
       throw error;
     }
   }
+
+  async isActive(clientId: string): Promise<boolean> {
+    const client = await this.findClient.execute(clientId);
+    return client.isActive();
+  }
 }

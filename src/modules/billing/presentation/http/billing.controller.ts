@@ -41,6 +41,8 @@ import { HandlePaymentWebhookUseCase } from '../../application/use-cases/handle-
 import { ListBillingsUseCase } from '../../application/use-cases/list-billings.use-case';
 import { RenewPaymentLinkUseCase } from '../../application/use-cases/renew-payment-link.use-case';
 import { Public } from '../../../../shared/http/auth/public.decorator';
+import { Roles } from '../../../../shared/http/auth/roles.decorator';
+import { Role } from '../../../../../generated/prisma/enums';
 
 @ApiTags('billings')
 @Controller('billings')
@@ -56,6 +58,7 @@ export class BillingController {
     private readonly deliverBilledServiceOrder: DeliverBilledServiceOrderUseCase,
   ) {}
 
+  @Roles(Role.ADMIN, Role.EMPLOYEE)
   @Post()
   @ApiOperation({
     summary: 'Gera uma cobrança para uma ordem de serviço finalizada',
@@ -71,6 +74,7 @@ export class BillingController {
     );
   }
 
+  @Roles(Role.ADMIN, Role.EMPLOYEE)
   @Get()
   @ApiOperation({ summary: 'Lista cobranças ou busca por ordem de serviço' })
   @ApiOkResponse({ type: BillingResponseDto, isArray: true })
@@ -92,6 +96,7 @@ export class BillingController {
     );
   }
 
+  @Roles(Role.ADMIN, Role.EMPLOYEE)
   @Get(':id')
   @ApiOperation({ summary: 'Busca uma cobrança por id' })
   @ApiOkResponse({ type: BillingResponseDto })
@@ -126,6 +131,7 @@ export class BillingController {
     await this.handlePaymentWebhook.execute(request.rawBody, signature);
   }
 
+  @Roles(Role.ADMIN, Role.EMPLOYEE)
   @Post(':id/expire')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Expira uma cobrança aguardando pagamento' })
@@ -141,6 +147,7 @@ export class BillingController {
     );
   }
 
+  @Roles(Role.ADMIN, Role.EMPLOYEE)
   @Post(':id/renew-payment-link')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Renova link de pagamento vencido com multa' })
@@ -158,6 +165,7 @@ export class BillingController {
     return BillingResponseMapper.toResponse(await this.renewLink.execute(id));
   }
 
+  @Roles(Role.ADMIN, Role.EMPLOYEE)
   @Post(':id/deliver-service-order')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Entrega a ordem de serviço após a quitação' })

@@ -21,6 +21,11 @@ export class OpenServiceOrderUseCase {
       throw new ServiceOrderApplicationError('CLIENT_NOT_FOUND');
     }
 
+    // Cliente inativo (ex.: inadimplente ou afastado) não abre OS nova.
+    if (!(await this.clients.isActive(input.clientId))) {
+      throw new ServiceOrderApplicationError('CLIENT_INACTIVE');
+    }
+
     // O veículo precisa existir e ser do cliente da OS. Sem isso dá para abrir
     // ordem de serviço do cliente A com o carro do cliente B.
     const vehicle = await this.vehicles.findById(input.vehicleId);

@@ -18,6 +18,7 @@ import { PrismaModule } from './shared/database/prisma.module';
 import { JwtAuthGuard } from './shared/http/auth/jwt-auth.guard';
 import { RolesGuard } from './shared/http/auth/roles.guard';
 import { MonitoringModule } from './shared/infrastructure/monitoring/monitoring.module';
+import { resolveRequestId } from './shared/infrastructure/logging/request-id';
 @Module({
   imports: [
     MonitoringModule,
@@ -33,6 +34,9 @@ import { MonitoringModule } from './shared/infrastructure/monitoring/monitoring.
         return {
           pinoHttp: {
             level,
+            // Correlaciona logs com o API Gateway e a Lambda: reaproveita o
+            // x-request-id recebido e o devolve na resposta.
+            genReqId: resolveRequestId,
             redact: {
               paths: [
                 'req.headers.authorization',

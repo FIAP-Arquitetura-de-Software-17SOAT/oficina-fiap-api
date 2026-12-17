@@ -2,12 +2,14 @@ import { randomUUID } from 'crypto';
 import { DomainException } from '../../../../shared/domain/domain.exception';
 import { Document } from '../value-objects/document.vo';
 import { Email } from '../value-objects/email.vo';
+import { ClientStatus } from '../enums/client-status.enum';
 
 export interface ClientProps {
   name: string;
   document: string;
   email: string;
   phone: string;
+  status?: ClientStatus;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -18,6 +20,7 @@ export class Client {
   private document: Document;
   private email: Email;
   private phone: string;
+  private status: ClientStatus;
   private readonly createdAt: Date;
   private updatedAt: Date;
 
@@ -28,6 +31,7 @@ export class Client {
     this.setDocument(props.document);
     this.setEmail(props.email);
     this.setPhone(props.phone);
+    this.status = props.status ?? ClientStatus.ACTIVE;
 
     this.createdAt = props.createdAt ?? new Date();
     this.updatedAt = props.updatedAt ?? new Date();
@@ -59,6 +63,25 @@ export class Client {
 
   getPhone(): string {
     return this.phone;
+  }
+
+  getStatus(): ClientStatus {
+    return this.status;
+  }
+
+  isActive(): boolean {
+    return this.status === ClientStatus.ACTIVE;
+  }
+
+  /** Cliente inativo não recebe novas ordens de serviço. Idempotente. */
+  activate(): void {
+    this.status = ClientStatus.ACTIVE;
+    this.touch();
+  }
+
+  deactivate(): void {
+    this.status = ClientStatus.INACTIVE;
+    this.touch();
   }
 
   getCreatedAt(): Date {

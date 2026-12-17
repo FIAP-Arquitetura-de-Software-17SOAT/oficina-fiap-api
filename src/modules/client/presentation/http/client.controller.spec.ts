@@ -6,6 +6,8 @@ import { FindClientUseCase } from '../../application/use-cases/find-client.use-c
 import { ListClientsUseCase } from '../../application/use-cases/list-clients.use-case';
 import { UpdateClientUseCase } from '../../application/use-cases/update-client.use-case';
 import { DeleteClientUseCase } from '../../application/use-cases/delete-client.use-case';
+import { ChangeClientStatusUseCase } from '../../application/use-cases/change-client-status.use-case';
+import { ClientStatus } from '../../domain/enums/client-status.enum';
 import { CreateClientAccountUseCase } from '../../application/use-cases/create-client-account.use-case';
 import { ClientController } from './client.controller';
 
@@ -29,9 +31,32 @@ describe('ClientController', () => {
     delete: jest.Mock;
   };
   let accounts: { createAccount: jest.Mock };
+  let changeStatus: { execute: jest.Mock };
+
+  it('PATCH status desativa o cliente e devolve o DTO atualizado', async () => {
+    const client = Client.create({
+      name: 'Maria Silva',
+      document: '52998224725',
+      email: 'maria@example.com',
+      phone: '11999998888',
+    });
+    client.deactivate();
+    changeStatus.execute.mockResolvedValue(client);
+
+    const response = await controller.changeStatus('id-1', {
+      status: ClientStatus.INACTIVE,
+    });
+
+    expect(changeStatus.execute).toHaveBeenCalledWith(
+      'id-1',
+      ClientStatus.INACTIVE,
+    );
+    expect(response.status).toBe(ClientStatus.INACTIVE);
+  });
 
   beforeEach(async () => {
     accounts = { createAccount: jest.fn() };
+    changeStatus = { execute: jest.fn() };
     service = {
       create: jest.fn(),
       findAll: jest.fn(),
@@ -51,6 +76,10 @@ describe('ClientController', () => {
         {
           provide: CreateClientAccountUseCase,
           useValue: { execute: accounts.createAccount },
+        },
+        {
+          provide: ChangeClientStatusUseCase,
+          useValue: { execute: changeStatus.execute },
         },
       ],
     }).compile();

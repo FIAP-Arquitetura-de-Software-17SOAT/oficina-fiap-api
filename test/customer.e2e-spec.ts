@@ -244,6 +244,20 @@ describe('CUSTOMER (e2e)', () => {
       await asCustomer(request(http)[method](path)).expect(403);
     });
 
+    it('o billing é só da oficina: o cliente recebe 403', async () => {
+      await asCustomer(request(http).get('/api/v1/billings')).expect(403);
+    });
+
+    it('a oficina desativa o cliente pelo endpoint de status', async () => {
+      const response = await asAdmin(
+        request(http).patch(`/api/v1/clients/${mariaId}/status`),
+      )
+        .send({ status: 'INACTIVE' })
+        .expect(200);
+
+      expect(response.body).toMatchObject({ id: mariaId, status: 'INACTIVE' });
+    });
+
     it('a rota /mine é só do cliente', async () => {
       await asAdmin(request(http).get('/api/v1/service-orders/mine')).expect(
         403,

@@ -1,6 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import {
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import { ClientStatus } from '../../../domain/enums/client-status.enum';
 
 const trim = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
@@ -84,9 +91,22 @@ export class ClientResponseDto {
   @ApiProperty({ example: '11999998888', description: 'Apenas dígitos' })
   phone: string;
 
+  @ApiProperty({ enum: ClientStatus, example: ClientStatus.ACTIVE })
+  status: ClientStatus;
+
   @ApiProperty({ type: String, format: 'date-time' })
   createdAt: Date;
 
   @ApiProperty({ type: String, format: 'date-time' })
   updatedAt: Date;
+}
+
+/**
+ * Cliente inativo não recebe novas ordens de serviço. Ativar e desativar são
+ * idempotentes: repetir o mesmo status não é erro.
+ */
+export class ChangeClientStatusDto {
+  @ApiProperty({ enum: ClientStatus, example: ClientStatus.INACTIVE })
+  @IsEnum(ClientStatus)
+  status: ClientStatus;
 }

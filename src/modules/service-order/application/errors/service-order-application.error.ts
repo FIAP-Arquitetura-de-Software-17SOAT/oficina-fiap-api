@@ -6,6 +6,7 @@ import {
 export type ServiceOrderErrorCode =
   | 'SERVICE_ORDER_NOT_FOUND'
   | 'CLIENT_NOT_FOUND'
+  | 'CLIENT_INACTIVE'
   | 'VEHICLE_NOT_FOUND'
   | 'SERVICE_NOT_FOUND'
   | 'PART_NOT_FOUND'
@@ -28,6 +29,10 @@ const catalog: Record<
     message: () => 'Service order not found',
   },
   CLIENT_NOT_FOUND: { kind: 'NOT_FOUND', message: () => 'Client not found' },
+  CLIENT_INACTIVE: {
+    kind: 'CONFLICT',
+    message: () => 'Client is inactive and cannot open service orders',
+  },
   VEHICLE_NOT_FOUND: { kind: 'NOT_FOUND', message: () => 'Vehicle not found' },
   SERVICE_NOT_FOUND: {
     kind: 'NOT_FOUND',

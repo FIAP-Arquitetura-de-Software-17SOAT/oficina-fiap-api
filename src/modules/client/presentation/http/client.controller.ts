@@ -23,6 +23,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import {
+  ChangeClientStatusDto,
   ClientResponseDto,
   CreateClientDto,
   UpdateClientDto,
@@ -37,6 +38,7 @@ import { FindClientUseCase } from '../../application/use-cases/find-client.use-c
 import { ListClientsUseCase } from '../../application/use-cases/list-clients.use-case';
 import { UpdateClientUseCase } from '../../application/use-cases/update-client.use-case';
 import { DeleteClientUseCase } from '../../application/use-cases/delete-client.use-case';
+import { ChangeClientStatusUseCase } from '../../application/use-cases/change-client-status.use-case';
 import { CreateClientAccountUseCase } from '../../application/use-cases/create-client-account.use-case';
 import { Role } from '../../../../../generated/prisma/enums';
 import { Roles } from '../../../../shared/http/auth/roles.decorator';
@@ -54,6 +56,7 @@ export class ClientController {
     private readonly updateClient: UpdateClientUseCase,
     private readonly deleteClient: DeleteClientUseCase,
     private readonly createClientAccount: CreateClientAccountUseCase,
+    private readonly changeClientStatus: ChangeClientStatusUseCase,
   ) {}
 
   @Post()
@@ -120,6 +123,23 @@ export class ClientController {
   ): Promise<ClientResponseDto> {
     return ClientResponseMapper.toResponse(
       await this.updateClient.execute(id, dto),
+    );
+  }
+
+  @Patch(':id/status')
+  @ApiOperation({
+    summary: 'Ativa ou desativa um cliente',
+    description:
+      'Cliente inativo não consegue ter novas ordens de serviço abertas.',
+  })
+  @ApiOkResponse({ type: ClientResponseDto })
+  @ApiNotFoundResponse({ description: 'Client not found' })
+  async changeStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ChangeClientStatusDto,
+  ): Promise<ClientResponseDto> {
+    return ClientResponseMapper.toResponse(
+      await this.changeClientStatus.execute(id, dto.status),
     );
   }
 

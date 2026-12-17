@@ -1,4 +1,5 @@
 import { DomainException } from '../../../../shared/domain/domain.exception';
+import { ClientStatus } from '../enums/client-status.enum';
 import { Client, ClientProps } from './client.entity';
 
 const VALID_CPF = '52998224725';
@@ -12,6 +13,48 @@ const validProps = (overrides: Partial<ClientProps> = {}): ClientProps => ({
 });
 
 describe('Client', () => {
+  describe('status', () => {
+    it('nasce ativo quando o status não é informado', () => {
+      expect(Client.create(validProps()).isActive()).toBe(true);
+    });
+
+    it('pode ser restaurado inativo a partir do banco', () => {
+      const client = Client.restore(
+        '4f0d3c2a-1b2c-4d5e-8f90-1a2b3c4d5e6f',
+        validProps({ status: ClientStatus.INACTIVE }),
+      );
+
+      expect(client.isActive()).toBe(false);
+      expect(client.getStatus()).toBe('INACTIVE');
+    });
+
+    it('deactivate desativa e activate reativa, atualizando updatedAt', () => {
+      const oldDate = new Date('2020-01-01T00:00:00Z');
+      const client = Client.restore(
+        '4f0d3c2a-1b2c-4d5e-8f90-1a2b3c4d5e6f',
+        validProps({ updatedAt: oldDate }),
+      );
+
+      client.deactivate();
+      expect(client.isActive()).toBe(false);
+      expect(client.getUpdatedAt()).not.toBe(oldDate);
+
+      client.activate();
+      expect(client.isActive()).toBe(true);
+    });
+
+    it('activate e deactivate são idempotentes', () => {
+      const client = Client.create(validProps());
+
+      client.activate();
+      expect(client.isActive()).toBe(true);
+
+      client.deactivate();
+      client.deactivate();
+      expect(client.isActive()).toBe(false);
+    });
+  });
+
   describe('create', () => {
     it('gera um id novo', () => {
       const client = Client.create(validProps());

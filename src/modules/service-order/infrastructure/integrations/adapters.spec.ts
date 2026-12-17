@@ -11,6 +11,18 @@ import { PartCatalogAdapter } from './part-catalog.adapter';
 import { ServiceCatalogAdapter } from './service-catalog.adapter';
 import { VehicleLookupAdapter } from './vehicle-lookup.adapter';
 
+describe('ClientLookupAdapter.isActive', () => {
+  it('reflects the client status', async () => {
+    const execute = jest.fn().mockResolvedValue({ isActive: () => false });
+    const adapter = new ClientLookupAdapter({
+      execute,
+    } as unknown as FindClientUseCase);
+
+    await expect(adapter.isActive('id')).resolves.toBe(false);
+    expect(execute).toHaveBeenCalledWith('id');
+  });
+});
+
 describe('service-order lookup adapters', () => {
   describe.each([
     [

@@ -39,7 +39,7 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 describe('Service order use cases without Nest', () => {
   let repository: MockedRepository;
-  let clients: { exists: jest.Mock };
+  let clients: { exists: jest.Mock; isActive: jest.Mock };
   let vehicles: { findById: jest.Mock };
   let services: { exists: jest.Mock };
   let parts: { exists: jest.Mock };
@@ -56,7 +56,10 @@ describe('Service order use cases without Nest', () => {
       findActiveByMechanicId: jest.fn().mockResolvedValue(null),
       update: jest.fn().mockImplementation((so: ServiceOrder) => so),
     };
-    clients = { exists: jest.fn().mockResolvedValue(true) };
+    clients = {
+      exists: jest.fn().mockResolvedValue(true),
+      isActive: jest.fn().mockResolvedValue(true),
+    };
     vehicles = {
       findById: jest.fn().mockResolvedValue({ id: VEHICLE, clientId: CLIENT }),
     };
@@ -80,6 +83,16 @@ describe('Service order use cases without Nest', () => {
         services,
         parts,
       );
+
+    it('CLIENT_INACTIVE e nada é persistido quando o cliente está inativo', async () => {
+      clients.isActive.mockResolvedValue(false);
+
+      await expect(open().execute(input)).rejects.toMatchObject({
+        code: 'CLIENT_INACTIVE',
+        kind: 'CONFLICT',
+      });
+      expect(repository.create).not.toHaveBeenCalled();
+    });
 
     it('abre a OS com os serviços e as peças pedidos, conferindo que existem', async () => {
       repository.create.mockImplementation((so: ServiceOrder) => so);
