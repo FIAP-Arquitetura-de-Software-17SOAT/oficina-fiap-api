@@ -20,6 +20,15 @@ Fase 1 evoluiu para ganhar qualidade, resiliencia e escalabilidade:
 - **Deploy automatizado:** pipeline CI/CD no GitHub Actions faz build, testes,
   imagens Docker, migration do banco e aplicacao dos manifests no cluster.
 
+## Observabilidade
+
+A API expõe métricas Prometheus em `/metrics`, protegidas por `METRICS_TOKEN`,
+e produz logs JSON com correlação entre requisições. Grafana, Prometheus e Loki
+são executados pelo repositório compartilhado `oficina-fiap-observability`, em
+workloads separados. Infraestrutura e deploy da API continuam neste repositório.
+Consulte [a integração com a observabilidade](docs/platform-transition.md) para
+as responsabilidades, testes e conexão local.
+
 ## Links da entrega
 
 | Item | Link |

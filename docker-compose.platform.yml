@@ -1,0 +1,15 @@
+services:
+  app:
+    labels:
+      platform.monitoring/enabled: 'true'
+      service: oficina-api
+      environment: local
+      cluster: compose
+    networks:
+      default: {}
+      observability:
+        aliases: [oficina-api]
+networks:
+  observability:
+    external: true
+    name: oficina-observability

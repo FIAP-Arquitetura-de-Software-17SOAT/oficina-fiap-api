@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ServiceOrderMetricsCollector } from './infrastructure/persistence/service-order-metrics.collector';
 import { ClientModule } from '../client/client.module';
 import { NotificationModule } from '../notification/notification.module';
 import { ServiceCatalogModule } from '../service-catalog/service-catalog.module';
@@ -47,6 +48,7 @@ import { PrismaServiceOrderRepository } from './infrastructure/persistence/prism
   ],
   controllers: [ServiceOrderController],
   providers: [
+    ServiceOrderMetricsCollector,
     {
       provide: ServiceOrderRepositoryPort,
       useClass: PrismaServiceOrderRepository,

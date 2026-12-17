@@ -17,8 +17,10 @@ import { PartsDispatchModule } from './modules/parts-dispatch/parts-dispatch.mod
 import { PrismaModule } from './shared/database/prisma.module';
 import { JwtAuthGuard } from './shared/http/auth/jwt-auth.guard';
 import { RolesGuard } from './shared/http/auth/roles.guard';
+import { MonitoringModule } from './shared/infrastructure/monitoring/monitoring.module';
 @Module({
   imports: [
+    MonitoringModule,
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env'],
@@ -32,7 +34,11 @@ import { RolesGuard } from './shared/http/auth/roles.guard';
           pinoHttp: {
             level,
             redact: {
-              paths: ['req.headers.authorization'],
+              paths: [
+                'req.headers.authorization',
+                'req.headers.cookie',
+                'res.headers.set-cookie',
+              ],
               censor: '[REDACTED]',
             },
             // `LOG_LEVEL=silent` (os testes e2e) nao precisa de pino-pretty, e

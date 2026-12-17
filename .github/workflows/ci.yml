@@ -64,6 +64,9 @@ jobs:
       - name: Build API and generate Prisma Client
         run: npm run build
 
+      - name: Test monitoring history and SQL collectors on isolated PostgreSQL
+        run: node --test test/monitoring/*.test.cjs
+
       - name: Test seed logic
         run: npm run test:seed
 

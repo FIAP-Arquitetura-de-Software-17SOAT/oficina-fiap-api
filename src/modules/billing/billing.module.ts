@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { MetricsService } from '../../shared/infrastructure/monitoring/metrics.service';
 import { BudgetModule } from '../budget/budget.module';
 import { ClientModule } from '../client/client.module';
 import { NotificationModule } from '../notification/notification.module';
@@ -38,7 +39,15 @@ import { PaymentController } from './presentation/http/payment.controller';
   controllers: [BillingController, PaymentController],
   providers: [
     { provide: BillingRepositoryPort, useClass: PrismaBillingRepository },
-    { provide: PaymentGatewayPort, useClass: StripePaymentGateway },
+    {
+      provide: PaymentGatewayPort,
+      useFactory: (metrics: MetricsService) =>
+        metrics.instrument(new StripePaymentGateway(), 'stripe', [
+          'createPaymentLink',
+          'getPaymentStatus',
+        ]),
+      inject: [MetricsService],
+    },
     { provide: ServiceOrderPort, useClass: ServiceOrderAdapter },
     { provide: AcceptedBudgetPort, useClass: AcceptedBudgetAdapter },
     { provide: BillingNotifierPort, useClass: BillingNotifierAdapter },
