@@ -17,6 +17,11 @@ datasource db {
   provider = "postgresql"
 }
 
+enum ClientStatus {
+  ACTIVE
+  INACTIVE
+}
+
 enum Role {
   ADMIN
   EMPLOYEE
@@ -72,11 +77,12 @@ model RefreshSession {
 }
 
 model Client {
-  id       String @id @db.Uuid
+  id       String       @id @db.Uuid
   name     String
-  document String @unique
-  email    String @unique
+  document String       @unique
+  email    String       @unique
   phone    String
+  status   ClientStatus @default(ACTIVE)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
